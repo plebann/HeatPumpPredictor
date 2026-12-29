@@ -266,16 +266,7 @@ def _service_call(coordinator):
     return hass, {"starting_hour": 10, "hours_ahead": 2}
 
 
-def test_correction_boosts_under_prediction():
-    coordinator = _coordinator(accuracy=76.0)
-    hass, data = _service_call(coordinator)
-    with patch("custom_components.heat_pump_predictor.async_setup_services") as setup:
-        # Call the inner handler directly by re-registering through the module is complex;
-        # instead assert via a captured handler below.
-        pass
-
-
-# The tests below invoke the registered handler captured from hass.services.
+# The tests below invoke the real handler captured from hass.services.
 def _call_handler(hass, data):
     handler = hass.services.async_register.call_args[0][2]
     import asyncio
