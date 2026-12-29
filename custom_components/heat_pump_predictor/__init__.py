@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-from types import SimpleNamespace
 
 import voluptuous as vol
 
@@ -24,7 +23,7 @@ from .const import (
     CONF_TEMPERATURE_SENSOR,
 )
 from .coordinator import HeatPumpCoordinator
-from .forecast_correction import accuracy_multiplier
+from .forecast_correction import accuracy_multiplier, apply_correction
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -175,39 +174,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
 
         response = result.as_response()
-        correction_applied: float | None = None
-        correction_enabled = coordinator.config_entry.options.get(
-            CONF_ACCURACY_CORRECTION, False
-        )
-        if correction_enabled:
+        multiplier: float | None = None
+        if coordinator.config_entry.options.get(CONF_ACCURACY_CORRECTION, False):
             accuracy = coordinator.forecast_validation.energy_accuracy(
                 dt_util.utcnow()
             )["accuracy"]
             multiplier = accuracy_multiplier(accuracy)
-            if multiplier is not None and multiplier != 1.0:
-                response["total_energy_kwh"] = round(
-                    response["total_energy_kwh"] * multiplier, 3
-                )
-                for hour in response["hours"]:
-                    hour["energy_kwh"] = round(hour["energy_kwh"] * multiplier, 3)
-                correction_applied = multiplier
-            elif multiplier is not None:
-                # identity multiplier (accuracy == 100): report it, no scaling
-                correction_applied = multiplier
-        response["correction_applied"] = correction_applied
-
-        recorded_result = result
-        if correction_applied is not None and correction_applied != 1.0:
-            recorded_result = SimpleNamespace(
-                total_energy_kwh=result.total_energy_kwh * correction_applied,
-                hours=[
-                    SimpleNamespace(
-                        datetime=hour.datetime,
-                        energy_kwh=hour.energy_kwh * correction_applied,
-                    )
-                    for hour in result.hours
-                ],
-            )
+        response, recorded_result = apply_correction(response, result, multiplier)
         try:
             coordinator.forecast_validation.async_record_energy_forecast(
                 dt_util.utcnow(), recorded_result
