@@ -177,7 +177,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         response = result.as_response()
         correction_applied: float | None = None
         correction_enabled = coordinator.config_entry.options.get(
-            CONF_ACCURACY_CORRECTION, True
+            CONF_ACCURACY_CORRECTION, False
         )
         if correction_enabled:
             accuracy = coordinator.forecast_validation.energy_accuracy(

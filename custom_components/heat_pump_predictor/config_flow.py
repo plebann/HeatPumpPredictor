@@ -185,7 +185,7 @@ class HeatPumpPredictorOptionsFlow(config_entries.OptionsFlow):
                 CONF_ACCURACY_HALF_LIFE_DAYS, 7.0
             ),
             CONF_ACCURACY_CORRECTION: self.config_entry.options.get(
-                CONF_ACCURACY_CORRECTION, True
+                CONF_ACCURACY_CORRECTION, False
             ),
         }
 

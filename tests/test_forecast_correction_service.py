@@ -103,6 +103,17 @@ def test_correction_respects_disabled_option():
     assert response["total_energy_kwh"] == 2.0
 
 
+def test_correction_defaults_to_disabled_without_option_key():
+    coordinator = _coordinator(accuracy=76.0)
+    coordinator.config_entry = SimpleNamespace(options={}, data={})
+    hass, data = _service_call(coordinator)
+    with patch.object(hass.services, "async_register") as register:
+        _setup_services_with_capture(hass, register)
+        response = _call_handler(hass, data)
+    assert response["correction_applied"] is None
+    assert response["total_energy_kwh"] == 2.0
+
+
 def test_correction_records_corrected_observation():
     coordinator = _coordinator(accuracy=76.0)
     hass, data = _service_call(coordinator)

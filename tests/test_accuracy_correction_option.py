@@ -11,16 +11,16 @@ def _flow(options=None, data=None):
     return flow
 
 
-def test_accuracy_correction_defaults_to_enabled():
+def test_accuracy_correction_defaults_to_disabled():
     flow = _flow()
     defaults = flow._get_default_values(None)
-    assert defaults[CONF_ACCURACY_CORRECTION] is True
+    assert defaults[CONF_ACCURACY_CORRECTION] is False
 
 
 def test_accuracy_correction_respects_stored_option():
-    flow = _flow(options={CONF_ACCURACY_CORRECTION: False})
+    flow = _flow(options={CONF_ACCURACY_CORRECTION: True})
     defaults = flow._get_default_values(None)
-    assert defaults[CONF_ACCURACY_CORRECTION] is False
+    assert defaults[CONF_ACCURACY_CORRECTION] is True
 
 
 def test_options_schema_includes_accuracy_correction():
