@@ -41,7 +41,7 @@
           "temperature_sensor": "Outdoor temperature sensor in °C (device_class: temperature).",
           "weather_entity": "Weather entity that provides hourly forecasts for predictions."
           ,"accuracy_half_life_days": "Time for EWMA accuracy weight to halve; must be between 0.1 and 3650 days."
-          ,"accuracy_correction": "Scale returned forecast energy by the global forecast accuracy (default on)."
+          ,"accuracy_correction": "Scale returned forecast energy by the global forecast accuracy (default off)."
         }
       }
     }
