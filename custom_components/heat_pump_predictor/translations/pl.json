@@ -40,6 +40,7 @@
           "temperature_sensor": "Zewnętrzny czujnik temperatury w °C (device_class: temperature).",
           "weather_entity": "Encja pogody z godzinową prognozą do predykcji.",
           "accuracy_half_life_days": "Czas, po którym waga EWMA dokładności zmniejsza się o połowę; od 0,1 do 3650 dni."
+          ,"accuracy_correction": "Skaluje zwracaną prognozę energii globalną dokładnością prognozy (domyślnie włączone)."
         }
       }
     }
