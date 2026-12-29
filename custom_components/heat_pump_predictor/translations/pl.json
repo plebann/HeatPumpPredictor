@@ -32,7 +32,8 @@
           "running_sensor": "Czujnik pracy",
           "temperature_sensor": "Czujnik temperatury",
           "weather_entity": "Encja pogody",
-          "accuracy_half_life_days": "Okres połowicznego zaniku dokładności (dni)"
+          "accuracy_half_life_days": "Okres połowicznego zaniku dokładności (dni)",
+        "accuracy_correction": "Korekta prognoz na podstawie dokładności"
         },
         "data_description": {
           "energy_sensor": "Sumaryczny czujnik energii (kWh, total_increasing).",
@@ -40,6 +41,7 @@
           "temperature_sensor": "Zewnętrzny czujnik temperatury w °C (device_class: temperature).",
           "weather_entity": "Encja pogody z godzinową prognozą do predykcji.",
           "accuracy_half_life_days": "Czas, po którym waga EWMA dokładności zmniejsza się o połowę; od 0,1 do 3650 dni."
+          ,"accuracy_correction": "Skaluje zwracaną prognozę energii globalną dokładnością prognozy (domyślnie wyłączone)."
         }
       }
     }

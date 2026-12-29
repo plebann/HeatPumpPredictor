@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
@@ -18,9 +19,11 @@ from .const import (
     SERVICE_CALCULATE_FORECAST_ENERGY,
     ATTR_STARTING_HOUR,
     ATTR_HOURS_AHEAD,
+    CONF_ACCURACY_CORRECTION,
     CONF_TEMPERATURE_SENSOR,
 )
 from .coordinator import HeatPumpCoordinator
+from .forecast_correction import accuracy_multiplier, apply_correction
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,6 +79,25 @@ def _get_coordinator_for_service(
     
     # Return the single coordinator
     return next(iter(coordinators.values()))
+
+
+def _current_temperature(
+    hass: HomeAssistant, coordinator: HeatPumpCoordinator
+) -> float | None:
+    """Best-effort current outdoor temperature for trend adjustment seeding."""
+    temp_entity = coordinator.config_entry.options.get(
+        CONF_TEMPERATURE_SENSOR,
+        coordinator.config_entry.data.get(CONF_TEMPERATURE_SENSOR),
+    )
+    if not temp_entity:
+        return None
+    state = hass.states.get(temp_entity)
+    if state is None:
+        return None
+    try:
+        return float(state.state)
+    except (TypeError, ValueError):
+        return None
 
 
 @callback
@@ -152,30 +174,29 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         coordinator = _get_coordinator_for_service(hass, config_entry_id)
 
-        current_temp_entity = coordinator.config_entry.options.get(
-            CONF_TEMPERATURE_SENSOR,
-            coordinator.config_entry.data.get(CONF_TEMPERATURE_SENSOR),
-        )
-        current_temp_state = hass.states.get(current_temp_entity) if current_temp_entity else None
-        current_temperature: float | None = None
-        if current_temp_state:
-            try:
-                current_temperature = float(current_temp_state.state)
-            except (TypeError, ValueError):
-                current_temperature = None
+        current_temperature = _current_temperature(hass, coordinator)
 
         result = await coordinator.async_calculate_forecast_energy_result(
             starting_hour=starting_hour,
             hours_ahead=hours_ahead,
             current_temperature=current_temperature,
         )
+
+        response = result.as_response()
+        multiplier: float | None = None
+        if coordinator.config_entry.options.get(CONF_ACCURACY_CORRECTION, False):
+            accuracy = coordinator.forecast_validation.energy_accuracy(
+                dt_util.utcnow()
+            )["accuracy"]
+            multiplier = accuracy_multiplier(accuracy)
+        response, recorded_result = apply_correction(response, result, multiplier)
         try:
             coordinator.forecast_validation.async_record_energy_forecast(
-                dt_util.utcnow(), result
+                dt_util.utcnow(), recorded_result
             )
         except Exception:
             _LOGGER.exception("Failed to record energy forecast validation observation")
-        return result.as_response()
+        return response
     
     hass.services.async_register(
         DOMAIN,

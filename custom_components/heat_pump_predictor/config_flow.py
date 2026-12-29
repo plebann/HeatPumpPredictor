@@ -18,6 +18,7 @@ from .const import (
     CONF_TEMPERATURE_SENSOR,
     CONF_WEATHER_ENTITY,
     CONF_ACCURACY_HALF_LIFE_DAYS,
+    CONF_ACCURACY_CORRECTION,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -183,6 +184,9 @@ class HeatPumpPredictorOptionsFlow(config_entries.OptionsFlow):
             CONF_ACCURACY_HALF_LIFE_DAYS: self.config_entry.options.get(
                 CONF_ACCURACY_HALF_LIFE_DAYS, 7.0
             ),
+            CONF_ACCURACY_CORRECTION: self.config_entry.options.get(
+                CONF_ACCURACY_CORRECTION, False
+            ),
         }
 
         if user_input:
@@ -216,5 +220,9 @@ class HeatPumpPredictorOptionsFlow(config_entries.OptionsFlow):
                     CONF_ACCURACY_HALF_LIFE_DAYS,
                     default=defaults[CONF_ACCURACY_HALF_LIFE_DAYS],
                 ): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=3650)),
+                vol.Required(
+                    CONF_ACCURACY_CORRECTION,
+                    default=defaults[CONF_ACCURACY_CORRECTION],
+                ): bool,
             }
         )
