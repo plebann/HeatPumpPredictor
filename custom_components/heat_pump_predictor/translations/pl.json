@@ -32,7 +32,8 @@
           "running_sensor": "Czujnik pracy",
           "temperature_sensor": "Czujnik temperatury",
           "weather_entity": "Encja pogody",
-          "accuracy_half_life_days": "Okres połowicznego zaniku dokładności (dni)"
+          "accuracy_half_life_days": "Okres połowicznego zaniku dokładności (dni)",
+        "accuracy_correction": "Korekta prognoz na podstawie dokładności"
         },
         "data_description": {
           "energy_sensor": "Sumaryczny czujnik energii (kWh, total_increasing).",
