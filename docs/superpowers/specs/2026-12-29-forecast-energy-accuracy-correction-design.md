@@ -45,6 +45,17 @@ accuracy < 100% oznacza niedoszacowanie (`P < A`), więc mnożnik > 1 jest zgodn
    (mnożnik po clampowaniu lub `null`, gdy korekty nie było). Zgodnie z
    `BACKWARD_COMPATIBILITY.md` — zmiany tylko addytywne, istniejące pola i kształt
    odpowiedzi bez zmian.
+   - **Semantyka (decyzja agenta po builder check):** `null`, gdy opcja wyłączona
+     lub accuracy to `null`; w przeciwnym razie wyliczony (po clampowaniu) mnożnik,
+     **w tym dokładnie `1.0`** (np. accuracy == 100%). Automatyki rozróżniają więc
+     „korekta niedostępna" (`null`) od „korekta tożsamościowa" (`1.0`).
+   - **Pozycja (decyzja agenta):** pole na poziomie słownika zwracanego z handlera
+     serwisu, nie w `ForecastEnergyResult.as_response()` — dzięki temu istniejący
+     test ścisłego kształtu kalkulatora (`test_forecast_energy_calculator.py`)
+     zostaje nietknięty.
+   - Skalowanie surowych wartości przed istniejącym zaokrągleniem do 3 miejsc;
+     „suma zgadza się z godzinami" znaczy spójność methodologii, nie dokładnej
+     równości (suma jest dziś zaokrąglana z surowej sumy godzin).
 
 5. **Korekta skaluje sumę i godziny.** Mnożnik stosowany jest tanto do `total_energy_kwh`,
    jak i do `energy_kwh` każdej godziny w odpowiedzi, żeby suma zgadzała się z godzinami.
@@ -99,6 +110,12 @@ Rozważone:
   też `Scheduled Forecast`, które dziś celowo nie są liczone do accuracy; zmieniłoby
   ich zachowanie bez prośby.
 
+8. **Brak zapisu mnożnika do danych walidacji.** (decyzja agenta po builder check)
+   Observation w `Store` nie dostaje nowego pola z mnożnikiem — zakres to zmiana
+   samej odpowiedzi, perysalizacja pozostaje nietknięta (contract persistencji
+   chroniony). Konsekwencja przyjęta świadomie: provenance korekty nie będzie
+   possibleaudytowana z historii w przyszłości.
+
 ## What's left to the builder
 
 - Exact placement of the correction inside the service handler (before/after
@@ -119,3 +136,5 @@ Rozważone:
 | Opcja config? | Tak, `accuracy_correction`, default włączona (decyzja agenta) |
 | Brak accuracy? | Mnożnik 1.0, brak korekty |
 | Zakres? | Tylko odpowiedź serwisu; Scheduled Forecast bez zmian |
+| `correction_applied` przy 1.0? | Zwracamy `1.0` (decyzja agenta) |
+| Zapis mnożnika do Store? | Nie — poza zakresem, świadomie (decyzja agenta) |
