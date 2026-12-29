@@ -32,7 +32,7 @@ def apply_correction(
     recorded_result = result
     if multiplier is not None:
         correction_applied = multiplier
-        if multiplier != 1.0:
+        if abs(multiplier - 1.0) > 1e-9:
             response["total_energy_kwh"] = round(
                 response["total_energy_kwh"] * multiplier, 3
             )

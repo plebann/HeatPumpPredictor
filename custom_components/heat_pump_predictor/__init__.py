@@ -81,6 +81,25 @@ def _get_coordinator_for_service(
     return next(iter(coordinators.values()))
 
 
+def _current_temperature(
+    hass: HomeAssistant, coordinator: HeatPumpCoordinator
+) -> float | None:
+    """Best-effort current outdoor temperature for trend adjustment seeding."""
+    temp_entity = coordinator.config_entry.options.get(
+        CONF_TEMPERATURE_SENSOR,
+        coordinator.config_entry.data.get(CONF_TEMPERATURE_SENSOR),
+    )
+    if not temp_entity:
+        return None
+    state = hass.states.get(temp_entity)
+    if state is None:
+        return None
+    try:
+        return float(state.state)
+    except (TypeError, ValueError):
+        return None
+
+
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Set up services for Heat Pump Predictor integration."""
@@ -155,17 +174,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         coordinator = _get_coordinator_for_service(hass, config_entry_id)
 
-        current_temp_entity = coordinator.config_entry.options.get(
-            CONF_TEMPERATURE_SENSOR,
-            coordinator.config_entry.data.get(CONF_TEMPERATURE_SENSOR),
-        )
-        current_temp_state = hass.states.get(current_temp_entity) if current_temp_entity else None
-        current_temperature: float | None = None
-        if current_temp_state:
-            try:
-                current_temperature = float(current_temp_state.state)
-            except (TypeError, ValueError):
-                current_temperature = None
+        current_temperature = _current_temperature(hass, coordinator)
 
         result = await coordinator.async_calculate_forecast_energy_result(
             starting_hour=starting_hour,
